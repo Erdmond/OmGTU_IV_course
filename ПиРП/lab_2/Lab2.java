@@ -1,15 +1,41 @@
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.regex.Pattern;
-import static java.util.stream.Collectors.*;
+import java.nio.file.*;
+import java.util.*;
+import java.util.regex.*;
+import java.util.stream.*;
 
 public class Lab2 {
     public static void main(String[] args) throws Exception {
-        Pattern.compile("\\p{L}+")
-            .matcher(String.join(" ", Files.readAllLines(Path.of("ПиРП\\lab_1\\test1.txt"))))
-            .results()
-            .map(m -> m.group().toLowerCase())
-            .collect(groupingBy(w -> w, counting()))
-            .forEach((w, c) -> System.out.println(w + ": " + c));
+        Map<String, List<String>> index = new HashMap<>();
+        Pattern pattern = Pattern.compile(
+            "(?:class|interface)\\s+(\\w+)(?:<[^>]+>)?(?:\\s+extends\\s+([\\w]+(?:\\s*,\\s*[\\w]+)*))?(?:\\s+implements\\s+([\\w]+(?:\\s*,\\s*[\\w]+)*))?"
+        );
+
+        try (Stream<Path> paths = Files.walk(Path.of("."))) {
+            paths.filter(p -> p.toString().endsWith(".java"))
+                 .forEach(path -> {
+                     try {
+                         String text = Files.readString(path)
+                             .replaceAll("/\\*[\\s\\S]*?\\*/", " ")
+                             .replaceAll("//.*", "")
+                             .replaceAll("\"[^\"]*\"", "\"\"");
+
+                         Matcher m = pattern.matcher(text);
+                         while (m.find()) {
+                             String child = m.group(1);
+                             Stream.of(m.group(2), m.group(3))
+                                 .filter(Objects::nonNull)
+                                 .flatMap(s -> Arrays.stream(s.split(",")))
+                                 .map(String::trim)
+                                 .forEach(parent -> {
+                                     List<String> children = index.getOrDefault(parent, new ArrayList<>());
+                                     children.add(child);
+                                     index.put(parent, children);
+                                 });
+                         }
+                     } catch (Exception e) { throw new RuntimeException(e); }
+                 });
+        }
+
+        index.forEach((parent, children) -> System.out.println(parent + " -> " + children));
     }
 }
