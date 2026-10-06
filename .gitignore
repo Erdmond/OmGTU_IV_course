@@ -1,4 +1,8 @@
 microservice
-venv
-/venv
-/venv/
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+.idea/
+.vscode/
