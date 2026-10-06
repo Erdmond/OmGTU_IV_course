@@ -1,2 +1,4 @@
 microservice
 venv
+/venv
+/venv/
