@@ -1,6 +1,7 @@
 package test;
 
 public class Parrot extends Entity implements IAnimal, IFlyable {
+    /* This class is simple class */
     public void live() {
         System.out.println(this.name + " live her/his life.");
     }
