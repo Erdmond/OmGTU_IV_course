@@ -2,6 +2,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.regex.*;
 import java.util.stream.*;
+import java.util.concurrent.CountDownLatch;
 
 public class Lab3 {
     public static void main(String[] args) throws Exception {
@@ -15,37 +16,49 @@ public class Lab3 {
         
         Pattern pattern = Pattern.compile(type + "\\s+" + name + generics + extendsPart + implementsPart);
 
-        try (Stream<Path> paths = Files.walk(Path.of("."))) {
-            paths.filter(p -> p.toString().endsWith(".java"))
-                .forEach(path -> {
-                    try {
-                        String text = Files.readString(path)
-                                .replaceAll("/\\*[\\s\\S]*?\\*/", " ")
-                                .replaceAll("//.*", "")
-                                .replaceAll("\"[^\"]*\"", "\"\"");
+        List<Path> javaFiles = Files.walk(Path.of("."))
+                .filter(p -> p.toString().endsWith(".java"))
+                .toList();
 
-                        Matcher m = pattern.matcher(text);
-                        while (m.find()) {
-                            String child = m.group(1);
+        CountDownLatch latch = new CountDownLatch(javaFiles.size());
 
-                            Stream.of(m.group(2), m.group(3))
+        for (Path path : javaFiles) {
+            Thread worker = new Thread(() -> {
+                try {
+                    String text = Files.readString(path)
+                            .replaceAll("/\\*[\\s\\S]*?\\*/", " ")
+                            .replaceAll("//.*", "")
+                            .replaceAll("\"[^\"]*\"", "\"\"");
+
+                    Matcher m = pattern.matcher(text);
+                    while (m.find()) {
+                        String child = m.group(1);
+
+                        Stream.of(m.group(2), m.group(3))
                                 .filter(Objects::nonNull)
                                 .flatMap(s -> Arrays.stream(s.split(",")))
                                 .map(String::trim)
-                                    .forEach(parent -> {
-                                        List<String> children = index.getOrDefault(parent, new ArrayList<>());
-                                        children.add(child);
-                                        index.put(parent, children);
-                                    });
-                        }
-                    } catch (Exception e) {
-                        throw new RuntimeException("Exception: " + e + " in file: " + path);
+                                .forEach(parent -> {
+                                    List<String> children = index.getOrDefault(parent, new ArrayList<>());
+                                    children.add(child);
+                                    index.put(parent, children);
+                                });
                     }
-                });
+                } catch (Exception e) {
+                    System.err.println("Ошибка в файле: " + path);
+                } finally {
+                    latch.countDown();
+                }
+            });
+            worker.start();
         }
+
+        latch.await();
 
         index.forEach((parent, children) -> 
             System.out.println(parent + " -> " + children)
         );
+
+        System.out.println("Всего найдено родительских классов: " + index.size());
     }
 }
