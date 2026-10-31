@@ -1,3 +1,5 @@
-Hello World! Hello Spark. 
-This is a test. Test, test, TEST! 
-Apache Spark is great, isn't it? 
+Apache Spark это мощный движок для обработки больших данных.
+Обработка больших данных становится быстрее с Apache Spark.
+Hadoop MapReduce использует диск, а Apache Spark использует память.
+Память делает обработку данных быстрой и эффективной.
+Большие данные требуют быстрых решений, и Spark дает эти решения.

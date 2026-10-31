@@ -1,2 +1,6 @@
-com\wordcount\App.class
+com\wordcount\HadoopWordCount$IntSumReducer.class
+com\wordcount\HadoopWordCount$SortReducer.class
+com\wordcount\HadoopWordCount$TokenizerMapper.class
+com\wordcount\HadoopWordCount.class
+com\wordcount\HadoopWordCount$SortMapper.class
 com\wordcount\SparkWordCount.class
