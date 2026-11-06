@@ -6,4 +6,6 @@ __pycache__/
 *.pyc
 .idea/
 .vscode/
-PaDP/lab_3/spring-framework-main
+spring-framework-main/
+PaDP/lab_7/input_data/
+target/
