@@ -21,8 +21,8 @@ public class Lab6 {
                 .toList();
 
         int workersCount = Runtime.getRuntime().availableProcessors();
-        BlockingQueue<Path> tasks = new LinkedBlockingQueue<>();
-        BlockingQueue<Optional<Map<String, List<String>>>> results = new LinkedBlockingQueue<>();
+        BlockingQueue<Path> tasks = new LinkedBlockingQueue<>(50);
+        BlockingQueue<Optional<Map<String, List<String>>>> results = new LinkedBlockingQueue<>(50);
 
         List<Thread> workers = new ArrayList<>();
         for (int i = 0; i < workersCount; i++) {
@@ -72,13 +72,21 @@ public class Lab6 {
             workers.add(worker);
         }
 
-        for (Path path : javaFiles) {
-            tasks.put(path);
-        }
+        Thread producer = new Thread(() -> {
+            try {
+                for (Path path : javaFiles) {
+                    tasks.put(path);
+                }
 
-        for (int i = 0; i < workersCount; i++) {
-            tasks.put(POISON_PILL);
-        }
+                for (int i = 0; i < workersCount; i++) {
+                    tasks.put(POISON_PILL);
+                }
+            } catch (InterruptedException e) {
+                System.out.println("Ошибка в потоке: " + e);
+                Thread.currentThread().interrupt();
+            }
+        });
+        producer.start();
 
         Map<String, List<String>> globalIndex = new HashMap<>();
         int finishedWorkers = 0;
@@ -96,6 +104,8 @@ public class Lab6 {
             }
         }
 
+        producer.join();
+        
         for (Thread worker : workers) {
             worker.join();
         }
