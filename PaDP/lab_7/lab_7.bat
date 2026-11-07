@@ -26,7 +26,7 @@ docker cp input_data namenode:/tmp/input_data
 docker exec namenode hdfs dfs -rm -r -f /user/root/input_data
 docker exec namenode hdfs dfs -rm -r -f /user/root/output_lab7
 docker exec namenode hdfs dfs -mkdir -p /user/root/input_data
-rem Копируем КАЖДЫЙ файл из папки, а не саму папку
+
 for /f %%f in ('dir /b /s input_data\*.java') do (
     docker exec namenode hdfs dfs -put -f /tmp/input_data/%%~nxf /user/root/input_data/
 )

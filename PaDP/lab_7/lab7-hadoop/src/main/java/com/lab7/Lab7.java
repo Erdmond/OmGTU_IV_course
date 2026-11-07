@@ -80,7 +80,7 @@ public class Lab7 {
         
         job.setMapperClass(InheritanceMapper.class);
         job.setReducerClass(InheritanceReducer.class);
-        job.setNumReduceTasks(1); // Явно указываем 1 редьюсер
+        job.setNumReduceTasks(1);
         
         job.setOutputKeyClass(Text.class);
         job.setOutputValueClass(Text.class);
