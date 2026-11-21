@@ -22,14 +22,10 @@ if not "%HEALTH%"=="healthy" (
 
 echo [4/6] Подготовка HDFS и загрузка данных...
 docker exec namenode hdfs dfsadmin -safemode leave
-docker cp input_data namenode:/tmp/input_data
+docker cp input_data namenode:/tmp/
 docker exec namenode hdfs dfs -rm -r -f /user/root/input_data
 docker exec namenode hdfs dfs -rm -r -f /user/root/output_lab7
-docker exec namenode hdfs dfs -mkdir -p /user/root/input_data
-
-for /f %%f in ('dir /b /s input_data\*.java') do (
-    docker exec namenode hdfs dfs -put -f /tmp/input_data/%%~nxf /user/root/input_data/
-)
+docker exec namenode hdfs dfs -put -f /tmp/input_data /user/root/
 
 echo [5/6] Запуск Hadoop MapReduce...
 docker cp lab7-hadoop\target\lab7-hadoop-1.0-SNAPSHOT.jar namenode:/tmp/lab7.jar
